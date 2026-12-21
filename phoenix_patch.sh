@@ -2,8 +2,9 @@
 set -e
 
 echo "=== 1. Phoenix Paket va API Kalitlarni Sozlash ==="
-# ApplicationId ni uz.phoenix.messenger ga o'tkazish
-find . -name "build.gradle*" -exec sed -i 's/it\.octogram\.android/uz.phoenix.messenger/g' {} +
+find . -name "build.gradle*" -exec sed -i \
+  -e 's/it\.octogram\.android/uz.phoenix.messenger/g' \
+  -e 's/applicationIdSuffix "\.beta"//g' {} +
 
 # BuildVars.java ichiga Secrets'dan API_ID va API_HASH joylash
 BUILD_VARS=$(find . -name "BuildVars.java" | head -n 1)
@@ -12,10 +13,40 @@ if [ -n "$BUILD_VARS" ]; then
   sed -i "s/public static String APP_HASH = .*/public static String APP_HASH = \"${TELEGRAM_API_HASH}\";/" "$BUILD_VARS"
 fi
 
-# Bo'sh google-services.json xatosini oldini olish
-for gs in $(find . -name "google-services.json"); do
-  sed -i 's/it\.octogram\.android/uz.phoenix.messenger/g' "$gs"
-done
+# google-services.json ni uz.phoenix.messenger va .beta uchun moslash
+cat << 'EOF' > TMessagesProj_App/google-services.json
+{
+  "project_info": {
+    "project_number": "100000000000",
+    "project_id": "phoenix-messenger",
+    "storage_bucket": "phoenix-messenger.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100000000000:android:1111111111111111",
+        "android_client_info": { "package_name": "uz.phoenix.messenger" }
+      },
+      "api_key": [{ "current_key": "AIzaSyDummyKeyForPhoenixBuild1234567890" }]
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100000000000:android:2222222222222222",
+        "android_client_info": { "package_name": "uz.phoenix.messenger.beta" }
+      },
+      "api_key": [{ "current_key": "AIzaSyDummyKeyForPhoenixBuild1234567890" }]
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100000000000:android:3333333333333333",
+        "android_client_info": { "package_name": "it.octogram.android.beta" }
+      },
+      "api_key": [{ "current_key": "AIzaSyDummyKeyForPhoenixBuild1234567890" }]
+    }
+  ],
+  "configuration_version": "1"
+}
+EOF
 
 echo "=== 2. Barcha Asos Nomlarni Phoenix ga O'zgartirish ==="
 find TMessagesProj/src/main/res -name "strings.xml" -exec sed -i \
@@ -47,7 +78,6 @@ echo "=== 4. Crystal Liquid Glass Temasini Integratsiya Qilish ==="
 mkdir -p TMessagesProj/src/main/assets
 cp PhoenixGlass.attheme TMessagesProj/src/main/assets/PhoenixGlass.attheme
 
-# Theme.java ichida default tema ranglarini Crystal Liquid Glass ga yo'naltirish
 THEME_JAVA=$(find TMessagesProj/src/main/java -name "Theme.java" | head -n 1)
 if [ -n "$THEME_JAVA" ]; then
   sed -i 's/0xff17212b/0xff040A0E/gI' "$THEME_JAVA"
