@@ -6,14 +6,12 @@ find . -name "build.gradle*" -exec sed -i \
   -e 's/it\.octogram\.android/uz.phoenix.messenger/g' \
   -e 's/applicationIdSuffix "\.beta"//g' {} +
 
-# BuildVars.java ichiga Secrets'dan API_ID va API_HASH joylash
 BUILD_VARS=$(find . -name "BuildVars.java" | head -n 1)
 if [ -n "$BUILD_VARS" ]; then
   sed -i "s/public static int APP_ID = .*/public static int APP_ID = ${TELEGRAM_API_ID};/" "$BUILD_VARS"
   sed -i "s/public static String APP_HASH = .*/public static String APP_HASH = \"${TELEGRAM_API_HASH}\";/" "$BUILD_VARS"
 fi
 
-# google-services.json ni barcha ehtimoliy paket nomlari bilan yaratish
 cat << 'EOF' > TMessagesProj_App/google-services.json
 {
   "project_info": {
@@ -63,9 +61,11 @@ find TMessagesProj/src/main/res -name "strings.xml" -exec sed -i \
   -e 's/Telegram X/Phoenix/g' {} +
 
 echo "=== 3. Phoenix Ikonkasini Barcha O'lchamlarga Kesib Joylash ==="
+rm -f TMessagesProj/src/main/res/mipmap-anydpi-v26/*.png
 if [ -f "phoenix_logo.png" ]; then
   for dir in TMessagesProj/src/main/res/mipmap-*; do
     case "$dir" in
+      *anydpi*) continue ;;
       *mdpi) SIZE=48 ;;
       *hdpi) SIZE=72 ;;
       *xhdpi) SIZE=96 ;;
