@@ -13,7 +13,7 @@ if [ -n "$BUILD_VARS" ]; then
   sed -i "s/public static String APP_HASH = .*/public static String APP_HASH = \"${TELEGRAM_API_HASH}\";/" "$BUILD_VARS"
 fi
 
-# google-services.json ni uz.phoenix.messenger va .beta uchun moslash
+# google-services.json ni barcha ehtimoliy paket nomlari bilan yaratish
 cat << 'EOF' > TMessagesProj_App/google-services.json
 {
   "project_info": {
@@ -39,6 +39,13 @@ cat << 'EOF' > TMessagesProj_App/google-services.json
     {
       "client_info": {
         "mobilesdk_app_id": "1:100000000000:android:3333333333333333",
+        "android_client_info": { "package_name": "it.octogram.android" }
+      },
+      "api_key": [{ "current_key": "AIzaSyDummyKeyForPhoenixBuild1234567890" }]
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:100000000000:android:4444444444444444",
         "android_client_info": { "package_name": "it.octogram.android.beta" }
       },
       "api_key": [{ "current_key": "AIzaSyDummyKeyForPhoenixBuild1234567890" }]
