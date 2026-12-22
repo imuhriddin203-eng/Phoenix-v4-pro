@@ -44,7 +44,7 @@ jobs:
       - name: Build Phoenix APK
         run: |
           chmod +x gradlew
-          ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --max-workers=2
+          ./gradlew :TMessagesProj_App:assembleDebug --no-daemon --max-workers=2
 
       - name: Upload Phoenix APK
         uses: actions/upload-artifact@v4
