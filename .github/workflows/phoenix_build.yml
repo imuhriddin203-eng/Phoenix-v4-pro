@@ -27,6 +27,7 @@ jobs:
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          MAPS_API_KEY: AIzaSyDummyMapsKey1234567890
         run: |
           cat << EOF > local.properties
           sdk.dir=${ANDROID_HOME}
@@ -35,6 +36,8 @@ jobs:
           MAPS_API_KEY=AIzaSyDummyMapsKey1234567890
           EOF
 
+          find . -name "AndroidManifest.xml" -exec sed -i 's/\${MAPS_API_KEY}/AIzaSyDummyMapsKey1234567890/g' {} +
+
           chmod +x phoenix_patch.sh
           ./phoenix_patch.sh
 
@@ -42,6 +45,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Phoenix APK
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          MAPS_API_KEY: AIzaSyDummyMapsKey1234567890
         run: |
           chmod +x gradlew
           ./gradlew :TMessagesProj_App:assembleDebug --no-daemon --max-workers=2
